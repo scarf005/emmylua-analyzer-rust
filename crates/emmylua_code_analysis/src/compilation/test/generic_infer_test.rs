@@ -256,6 +256,56 @@ mod test {
     }
 
     #[test]
+    fn test_iterator_method_chaining_infers_class_and_method_generics() {
+        let mut ws = VirtualWorkspace::new();
+        ws.def(
+            r#"
+            ---@class Iter<T>
+            local Iter = {}
+            Iter.__index = Iter
+
+            ---@generic T
+            ---@param xs T[]
+            ---@return Iter<T>
+            function Iter.from(xs) end
+
+            ---@param f fun(x:T):boolean
+            ---@return Iter<T>
+            function Iter:filter(f) end
+
+            ---@generic U
+            ---@param f fun(x:T):U
+            ---@return Iter<U>
+            function Iter:map(f) end
+
+            ---@return T[]
+            function Iter:to_table() end
+
+            ---@type integer[]
+            local source
+
+            A = Iter.from(source)
+                :filter(function(x)
+                    B = x
+                    return x > 1
+                end)
+                :map(function(x)
+                    C = x
+                    return ""
+                end)
+                :to_table()
+            "#,
+        );
+
+        let a_ty = ws.expr_ty("A");
+        let b_ty = ws.expr_ty("B");
+        let c_ty = ws.expr_ty("C");
+        assert_eq!(ws.humanize_type(a_ty), "string[]");
+        assert_eq!(ws.humanize_type(b_ty), "integer");
+        assert_eq!(ws.humanize_type(c_ty), "integer");
+    }
+
+    #[test]
     fn test_conditional_infer_shadowed_name_uses_inner_scope() {
         let mut ws = VirtualWorkspace::new();
         ws.def(
