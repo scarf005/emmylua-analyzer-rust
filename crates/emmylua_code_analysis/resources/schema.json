@@ -43,6 +43,7 @@
         "enables": [],
         "globals": [],
         "globalsRegex": [],
+        "incompleteSignatureDocRequiresReturn": true,
         "severity": {}
       }
     },
@@ -630,6 +631,11 @@
           "items": {
             "type": "string"
           }
+        },
+        "incompleteSignatureDocRequiresReturn": {
+          "description": "Whether incomplete-signature-doc requires @return annotations.",
+          "type": "boolean",
+          "default": true
         },
         "severity": {
           "description": "A map of diagnostic codes to their severity settings.",

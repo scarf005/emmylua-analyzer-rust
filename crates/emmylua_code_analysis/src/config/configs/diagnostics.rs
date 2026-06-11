@@ -31,6 +31,9 @@ pub struct EmmyrcDiagnostic {
     /// Delay between opening/changing a file and scanning it for errors, in milliseconds.
     #[schemars(extend("x-vscode-setting" = true))]
     pub diagnostic_interval: Option<u64>,
+    /// Whether incomplete-signature-doc requires @return annotations.
+    #[serde(default = "default_true")]
+    pub incomplete_signature_doc_requires_return: bool,
 }
 
 impl Default for EmmyrcDiagnostic {
@@ -43,6 +46,7 @@ impl Default for EmmyrcDiagnostic {
             severity: HashMap::new(),
             enables: Vec::new(),
             diagnostic_interval: Some(500),
+            incomplete_signature_doc_requires_return: default_true(),
         }
     }
 }

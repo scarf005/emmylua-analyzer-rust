@@ -132,7 +132,8 @@ This template is a good starting point for most Lua projects:
     "globals": [],
     "globalsRegex": [],
     "severity": {},
-    "diagnosticInterval": 500
+    "diagnosticInterval": 500,
+    "incompleteSignatureDocRequiresReturn": true
   },
   "doc": {
     "privateName": [],
@@ -253,6 +254,7 @@ This template is a good starting point for most Lua projects:
 | `globalsRegex` | `string[]` | `[]` | Regex allowlist for global variables |
 | `severity` | `object` | `{}` | Per-rule severity overrides |
 | `diagnosticInterval` | `number | null` | `500` | Delay after file changes before diagnostics run, in milliseconds |
+| `incompleteSignatureDocRequiresReturn` | `boolean` | `true` | Require `@return` annotations when `incomplete-signature-doc` checks function signatures |
 
 Supported severities: `error`, `warning`, `information`, `hint`.
 

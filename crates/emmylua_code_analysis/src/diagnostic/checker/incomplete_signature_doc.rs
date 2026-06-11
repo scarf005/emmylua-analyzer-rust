@@ -60,8 +60,12 @@ fn check_doc(
         DiagnosticCode::IncompleteSignatureDoc
     };
 
+    let require_return = context.config.incomplete_signature_doc_requires_return;
+
     if comment.is_none() {
-        if !is_global && should_skip_incomplete_signature_doc(closure_expr, signature) {
+        if !is_global
+            && should_skip_incomplete_signature_doc(closure_expr, signature, require_return)
+        {
             return Some(());
         }
 
@@ -95,19 +99,23 @@ fn check_doc(
         })
         .collect();
 
-    let doc_return_len = get_doc_return_max_len(signature).unwrap_or_else(|| {
-        let doc_return_len: usize = comment
-            .children::<LuaDocTagReturn>()
-            .map(|return_doc| return_doc.get_types().count())
-            .sum();
-        let doc_return_overload_max_len = comment
-            .children::<LuaDocTagReturnOverload>()
-            .map(|return_doc| return_doc.get_types().count())
-            .max()
-            .unwrap_or(0);
+    let doc_return_len = if require_return {
+        get_doc_return_max_len(signature).unwrap_or_else(|| {
+            let doc_return_len: usize = comment
+                .children::<LuaDocTagReturn>()
+                .map(|return_doc| return_doc.get_types().count())
+                .sum();
+            let doc_return_overload_max_len = comment
+                .children::<LuaDocTagReturnOverload>()
+                .map(|return_doc| return_doc.get_types().count())
+                .max()
+                .unwrap_or(0);
 
-        Some(doc_return_len.max(doc_return_overload_max_len))
-    });
+            Some(doc_return_len.max(doc_return_overload_max_len))
+        })
+    } else {
+        None
+    };
 
     check_params(
         context,
@@ -134,6 +142,7 @@ fn check_doc(
 fn should_skip_incomplete_signature_doc(
     closure_expr: &LuaClosureExpr,
     signature: &LuaSignature,
+    require_return: bool,
 ) -> bool {
     let has_params = closure_expr
         .get_params_list()
@@ -149,7 +158,7 @@ fn should_skip_incomplete_signature_doc(
         true
     };
 
-    skip_param && signature.is_resolve_return()
+    skip_param && (!require_return || signature.is_resolve_return())
 }
 
 fn check_params(
